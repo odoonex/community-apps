@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="odoonex_health_scan_view_form" model="ir.ui.view">
+        <field name="name">odoonex.health.scan.form</field>
+        <field name="model">odoonex.health.scan</field>
+        <field name="arch" type="xml">
+            <form string="Health Check" create="0" edit="0" delete="0" duplicate="0">
+                <header>
+                    <button name="action_scan" type="object" string="Scan Now" class="btn-primary"/>
+                    <button name="action_open_findings" type="object" string="All Findings"/>
+                    <button name="action_open_sizes" type="object" string="Sizes and Growth"/>
+                    <button name="%(odoonex_health_scan_report_action)d" type="action" string="Download Report"/>
+                </header>
+                <sheet>
+                    <field name="is_latest" invisible="1"/>
+                    <div class="alert alert-info" role="status" invisible="is_latest">
+                        This is an older scan. It shows the score of that day and what changed then.
+                    </div>
+                    <field name="overview_html" nolabel="1" readonly="1"/>
+                    <notebook>
+                        <page name="open" string="To Do" invisible="not is_latest">
+                            <field name="open_finding_ids" nolabel="1" readonly="1">
+                                <list create="0" delete="0" limit="80" no_open="1">
+                                    <field name="severity" widget="badge"
+                                           decoration-danger="severity in ('critical', 'high')"
+                                           decoration-warning="severity == 'medium'"
+                                           decoration-muted="severity == 'low'"/>
+                                    <field name="title"/>
+                                    <field name="category" optional="show"/>
+                                    <field name="first_seen" widget="date" optional="show"/>
+                                    <field name="fix_label" string="Repair"/>
+                                    <button name="action_open_form" type="object" string="Open" class="btn-link"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="changes" string="What Changed">
+                            <div invisible="new_finding_ids or worse_finding_ids or solved_finding_ids">
+                                Nothing changed since the scan before this one.
+                            </div>
+                            <div invisible="not new_finding_ids">
+                                <separator string="New"/>
+                                <field name="new_finding_ids" nolabel="1">
+                                    <list create="0" delete="0" no_open="1">
+                                        <field name="severity"/><field name="title"/>
+                                        <button name="action_open_form" type="object" string="Open" class="btn-link"/>
+                                    </list>
+                                </field>
+                            </div>
+                            <div invisible="not worse_finding_ids">
+                                <separator string="Worse"/>
+                                <field name="worse_finding_ids" nolabel="1">
+                                    <list create="0" delete="0" no_open="1">
+                                        <field name="severity"/><field name="title"/>
+                                        <button name="action_open_form" type="object" string="Open" class="btn-link"/>
+                                    </list>
+                                </field>
+                            </div>
+                            <div invisible="not solved_finding_ids">
+                                <separator string="Solved"/>
+                                <field name="solved_finding_ids" nolabel="1">
+                                    <list create="0" delete="0" no_open="1">
+                                        <field name="severity"/><field name="title"/>
+                                        <button name="action_open_form" type="object" string="Open" class="btn-link"/>
+                                    </list>
+                                </field>
+                            </div>
+                        </page>
+                        <page name="checks" string="What Was Checked">
+                            <field name="line_ids" nolabel="1">
+                                <list create="0" delete="0" limit="80" no_open="1">
+                                    <field name="category"/>
+                                    <field name="name"/>
+                                    <field name="status" widget="badge"
+                                           decoration-success="status == 'passed'"
+                                           decoration-warning="status == 'found'"
+                                           decoration-danger="status == 'failed'"
+                                           decoration-muted="status == 'skipped'"/>
+                                    <field name="message"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="odoonex_health_scan_view_list" model="ir.ui.view">
+        <field name="name">odoonex.health.scan.list</field>
+        <field name="model">odoonex.health.scan</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="started_at"/>
+                <field name="trigger"/>
+                <field name="score"/>
+                <field name="rating" widget="badge"
+                       decoration-success="rating == 'good'" decoration-warning="rating == 'fair'"
+                       decoration-danger="rating in ('poor', 'critical')"/>
+                <field name="critical_count"/>
+                <field name="high_count"/>
+                <field name="medium_count"/>
+                <field name="low_count"/>
+                <field name="ignored_count" optional="hide"/>
+                <field name="user_id" optional="hide"/>
+                <field name="seconds" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="odoonex_health_scan_view_graph" model="ir.ui.view">
+        <field name="name">odoonex.health.scan.graph</field>
+        <field name="model">odoonex.health.scan</field>
+        <field name="arch" type="xml">
+            <graph string="Score Over Time" type="line">
+                <field name="started_at" interval="day"/>
+                <field name="score" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="odoonex_health_scan_action" model="ir.actions.act_window">
+        <field name="name">Scans</field>
+        <field name="res_model">odoonex.health.scan</field>
+        <field name="view_mode">list,graph,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No scan yet</p>
+            <p>Open the overview to start the first one.</p>
+        </field>
+    </record>
+
+    <record id="odoonex_health_overview_action" model="ir.actions.server">
+        <field name="name">Health Check</field>
+        <field name="model_id" ref="model_odoonex_health_scan"/>
+        <field name="group_ids" eval="[(4, ref('base.group_system'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_overview()</field>
+    </record>
+</odoo>

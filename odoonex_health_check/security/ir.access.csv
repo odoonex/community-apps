@@ -1,3 +1,9 @@
 id,name,model_id,group_id/id,operation,domain
-access_odoonex_health_check_system,odoonex.health.check system,odoonex.health.check,base.group_system,cr,
 access_odoonex_backup_report_system,odoonex.backup.report system,odoonex.backup.report,base.group_system,r,
+access_odoonex_health_scan_system,odoonex.health.scan system,odoonex.health.scan,base.group_system,r,
+access_odoonex_health_scan_line_system,odoonex.health.scan.line system,odoonex.health.scan.line,base.group_system,r,
+access_odoonex_health_metric_system,odoonex.health.metric system,odoonex.health.metric,base.group_system,r,
+access_odoonex_health_finding_system,odoonex.health.finding system,odoonex.health.finding,base.group_system,r,
+access_odoonex_health_settings_system,odoonex.health.settings system,odoonex.health.settings,base.group_system,ru,
+access_odoonex_health_ignore_system,odoonex.health.ignore system,odoonex.health.ignore,base.group_system,cru,
+access_odoonex_health_fix_system,odoonex.health.fix system,odoonex.health.fix,base.group_system,cru,

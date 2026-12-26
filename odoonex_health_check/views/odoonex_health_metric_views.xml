@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="odoonex_health_metric_view_list" model="ir.ui.view">
+        <field name="name">odoonex.health.metric.list</field>
+        <field name="model">odoonex.health.metric</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" default_order="bytes desc">
+                <field name="name"/>
+                <field name="description"/>
+                <field name="kind" optional="hide"/>
+                <field name="taken_at" optional="hide"/>
+                <field name="size" string="Size"/>
+                <field name="bytes" optional="hide"/>
+                <field name="megabytes" optional="hide" sum="Total"/>
+                <field name="growth" string="Growth" decoration-warning="growth_bytes &gt; 104857600"/>
+                <field name="growth_bytes" column_invisible="1"/>
+                <field name="growth_days" optional="show"/>
+                <field name="row_count" optional="show"/>
+                <field name="dead_count" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="odoonex_health_metric_view_graph" model="ir.ui.view">
+        <field name="name">odoonex.health.metric.graph</field>
+        <field name="model">odoonex.health.metric</field>
+        <field name="arch" type="xml">
+            <graph string="Size Over Time" type="line">
+                <field name="taken_at" interval="day"/>
+                <field name="name"/>
+                <field name="megabytes" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="odoonex_health_metric_view_search" model="ir.ui.view">
+        <field name="name">odoonex.health.metric.search</field>
+        <field name="model">odoonex.health.metric</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('description', 'ilike', self)]"/>
+                <filter name="tables" string="Database Tables" domain="[('kind', '=', 'table')]"/>
+                <filter name="attachments" string="Attachments" domain="[('kind', '=', 'attachments')]"/>
+                <filter name="database" string="Whole Database" domain="[('kind', '=', 'database')]"/>
+                <separator/>
+                <filter name="large" string="Larger Than 100 MB" domain="[('megabytes', '&gt;=', 100)]"/>
+                <filter name="growing" string="Growing" domain="[('growth_bytes', '&gt;', 1048576)]"/>
+                <separator/>
+                <filter name="taken_at" string="Scanned" date="taken_at"/>
+                <filter name="group_name" string="Name" domain="[]" context="{'group_by': 'name'}"/>
+                <filter name="group_taken_at" string="Scanned" domain="[]" context="{'group_by': 'taken_at:day'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="odoonex_health_metric_action" model="ir.actions.act_window">
+        <field name="name">Sizes and Growth</field>
+        <field name="res_model">odoonex.health.metric</field>
+        <field name="view_mode">list,graph,pivot</field>
+    </record>
+
+    <record id="odoonex_health_metric_history_action" model="ir.actions.act_window">
+        <field name="name">Database Size Over Time</field>
+        <field name="res_model">odoonex.health.metric</field>
+        <field name="view_mode">graph,list,pivot</field>
+        <field name="context">{'search_default_database': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No sizes yet</p>
+            <p>Every scan saves the size of the database, its tables and its attachments.</p>
+        </field>
+    </record>
+</odoo>
