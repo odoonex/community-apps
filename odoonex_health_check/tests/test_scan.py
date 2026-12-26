@@ -217,6 +217,15 @@ class TestScan(HealthCase):
         scan.invalidate_recordset()
         self.assertFalse(scan.is_latest)
 
+    def test_two_scans_of_one_day_do_not_add_up(self):
+        metrics = self.scan(one=None).metric_ids + self.scan(one=None).metric_ids
+        metrics = metrics.filtered(lambda metric: metric.kind == 'database')
+        self.assertEqual(len(metrics), 2)
+        [(size,)] = metrics._read_group(
+            [('id', 'in', metrics.ids)], [], [f"megabytes:{metrics._fields['megabytes'].aggregator}"])
+        self.assertEqual(size, max(metrics.mapped('megabytes')))
+        self.assertNotEqual(size, sum(metrics.mapped('megabytes')))
+
     def test_evidence_is_escaped(self):
         self.scan(one='low')
         self.assertIn(Markup('&lt;b&gt;x&lt;/b&gt;'), self.finding('one').evidence_html)

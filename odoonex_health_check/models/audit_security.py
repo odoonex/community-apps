@@ -334,31 +334,54 @@ class OdoonexHealthAudit(models.AbstractModel):
     def _check_sec_sign_up(self):
         if 'signup_token' not in self.env['res.partner']._fields and 'signup_type' not in self.env['res.partner']._fields:
             raise CheckSkipped(self.env._("The app for signing up isn't installed."))
-        if self._get_parameter('auth_signup.invitation_scope') != 'b2c':
+        rows = self._get_open_sign_up()
+        if not rows:
             return []
-        shop = 'website_sale' in self.env.registry._init_modules
+        if 'website_sale' in self.env.registry._init_modules:
+            raise CheckSkipped(self.env._(
+                "Anybody can make an account, but customers of your online shop may need that."))
         return [self._finding(
-            'b2c', 'low' if shop else 'medium',
+            'b2c', 'medium',
             self.env._("Anybody can make an account in your Odoo"),
             self.env._(
                 "Strangers and robots can sign up as portal users. They see little, but they can post and "
                 "upload where portal users may, and each account is one more way in."),
             self.env._(
-                "An online shop may need this, so ignore the finding if yours does. Otherwise use the button. "
-                "People you invite can still sign up."),
-            columns=[self.env._("Setting"), self.env._("Value")],
-            rows=[[self.env._("Customer Account"), self.env._("Free sign up")]],
+                "If your customers need this, ignore the finding. Otherwise use the button. People you invite "
+                "can still sign up."),
+            columns=[self.env._("Where"), self.env._("Customer Account")],
+            rows=[[name, self.env._("Free sign up")] for name in rows],
             fix=(
                 self.env._("Allow Only Invited People"),
                 self.env._(
                     "The setting Customer Account changes from Free sign up to On invitation. Existing accounts "
-                    "stay as they are. You can change it back in the general settings."),
+                    "stay as they are. You can change it back in the settings."),
                 {}),
         )]
 
     @api.model
+    def _get_websites(self):
+        """With the app Website, each website has its own setting for signing up."""
+        if 'website' in self.env and 'auth_signup_uninvited' in self.env['website']._fields:
+            return self.env['website'].sudo().search([])
+        return []
+
+    @api.model
+    def _get_open_sign_up(self):
+        """Return the names of the places where anybody can make an account."""
+        general = self._get_parameter('auth_signup.invitation_scope') or 'b2b'
+        websites = self._get_websites()
+        if websites:
+            return [site.name for site in websites if (site.auth_signup_uninvited or general) == 'b2c']
+        return [self.env._("The whole database")] if general == 'b2c' else []
+
+    @api.model
     def _fix_sec_sign_up(self, finding, values):
-        self._set_parameter('auth_signup.invitation_scope', 'b2b')
+        if self._get_parameter('auth_signup.invitation_scope') == 'b2c':
+            self._set_parameter('auth_signup.invitation_scope', 'b2b')
+        for site in self._get_websites():
+            if site.auth_signup_uninvited == 'b2c':
+                site.auth_signup_uninvited = 'b2b'
         return self.env._("Only invited people can sign up now")
 
     # ------------------------------------------------------------------

@@ -27,7 +27,7 @@
                                            decoration-muted="severity == 'low'"/>
                                     <field name="title"/>
                                     <field name="category" optional="show"/>
-                                    <field name="first_seen" widget="date" optional="show"/>
+                                    <field name="first_seen" options="{'show_time': false}" optional="show"/>
                                     <field name="fix_label" string="Repair"/>
                                     <button name="action_open_form" type="object" string="Open" class="btn-link"/>
                                 </list>
