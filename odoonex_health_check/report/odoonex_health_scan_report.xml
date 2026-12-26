@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="odoonex_health_scan_document">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="scan">
+                <div class="page">
+                    <t t-set="findings" t-value="scan._get_report_findings()"/>
+                    <h2>Server health check</h2>
+                    <p>
+                        Database <strong t-out="scan.env.cr.dbname"/>, scanned on
+                        <span t-field="scan.started_at"/> (<span t-field="scan.trigger"/>)
+                    </p>
+                    <p style="font-size: 20px">
+                        Score <strong t-out="scan.score"/> of 100, <span t-field="scan.rating"/>:
+                        <t t-out="scan.critical_count"/> critical, <t t-out="scan.high_count"/> high,
+                        <t t-out="scan.medium_count"/> medium, <t t-out="scan.low_count"/> low
+                    </p>
+                    <t t-foreach="findings['open']" t-as="finding">
+                        <div style="page-break-inside: avoid" class="mt-4">
+                            <h4><span t-field="finding.severity"/>: <span t-field="finding.title"/></h4>
+                            <p t-field="finding.why"/>
+                            <div t-out="finding.evidence_html"/>
+                            <p><strong>What to do: </strong><span t-field="finding.advice"/></p>
+                            <pre t-if="finding.command" t-out="finding.command" style="white-space: pre-wrap"/>
+                        </div>
+                    </t>
+                    <p t-if="not findings['open']">No open findings.</p>
+                    <t t-if="findings['ignored']">
+                        <h3 class="mt-4">Ignored on purpose</h3>
+                        <ul>
+                            <li t-foreach="findings['ignored']" t-as="finding">
+                                <span t-field="finding.title"/>
+                                (<span t-field="finding.ignored_by"/>: <span t-field="finding.ignore_reason"/>)
+                            </li>
+                        </ul>
+                    </t>
+                    <h3 class="mt-4">What was checked</h3>
+                    <table class="table table-sm">
+                        <tr t-foreach="scan.line_ids" t-as="line">
+                            <td><span t-field="line.category"/></td>
+                            <td><span t-field="line.name"/></td>
+                            <td><span t-field="line.status"/><t t-if="line.message">: <span t-field="line.message"/></t></td>
+                        </tr>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="odoonex_health_scan_report_action" model="ir.actions.report">
+        <field name="name">Health Check Report</field>
+        <field name="model">odoonex.health.scan</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">odoonex_health_check.odoonex_health_scan_document</field>
+        <field name="print_report_name">'Health check %s' % object.started_at.strftime('%Y-%m-%d')</field>
+        <field name="group_ids" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+</odoo>

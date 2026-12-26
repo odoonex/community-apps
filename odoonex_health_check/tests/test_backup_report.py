@@ -2,22 +2,22 @@ from datetime import timedelta
 
 import psycopg2
 
-from odoo import fields
 from odoo.exceptions import AccessError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import tagged
 from odoo.tools import mute_logger
+
+from .common import HealthCase
 
 
 @tagged('post_install', '-at_install')
-class TestBackupReport(TransactionCase):
+class TestBackupReport(HealthCase):
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.now = fields.Datetime.now()
         cls.reports = cls.env['odoonex.backup.report']
         cls.reports.search([]).unlink()
-        cls.health = cls.env['odoonex.health.check']
+        cls.env['ir.config_parameter'].search([('key', '=', 'ir_attachment.location')]).unlink()
 
     def report(self, hours_ago, status='ok', database=5_000_000_000, files=1024, name=None):
         """Insert a report the way a backup script does, with plain SQL."""
@@ -29,77 +29,68 @@ class TestBackupReport(TransactionCase):
             """,
             [name, self.now - timedelta(hours=hours_ago), status, database, files])
 
-    def check(self):
-        self.env.invalidate_all()
-        return self.health._check_backup(self.now)
+    def level(self):
+        """Return the severity of each finding, by its key."""
+        return {key: finding['severity'] for key, finding in self.check('backups').items()}
 
     def test_no_report_is_never_good(self):
-        result = self.check()
-        self.assertEqual(result['backup_level'], 'unknown')
-        self.assertFalse(result['last_good_backup'])
-        self.assertIn("No backup has reported in", result['backup_message'])
+        finding = self.check('backups')['unknown']
+        self.assertEqual(finding['title'], "Nobody knows whether this database has a backup")
 
     def test_recent_full_backup_is_good(self):
         self.report(3)
-        result = self.check()
-        self.assertEqual(result['backup_level'], 'good')
-        self.assertEqual(result['last_good_backup'], self.now - timedelta(hours=3))
-        self.assertIn("4.7 GB", result['backup_message'])
-        self.assertIn("Only a test restore proves", result['backup_message'])
+        self.assertFalse(self.check('backups'))
 
     def test_old_backup_is_a_problem(self):
         self.report(27)
-        self.assertEqual(self.check()['backup_level'], 'problem')
+        self.assertEqual(self.level(), {'old': 'critical'})
 
     def test_maximum_age_is_a_setting(self):
         self.report(27)
         parameter = self.env.ref('odoonex_health_check.param_backup_max_age_hours')
         parameter.value = '170'
-        self.assertEqual(self.check()['backup_level'], 'good')
+        self.assertFalse(self.check('backups'))
         for wrong in ('-5', '0', 'weekly', '99999999999999'):
             parameter.value = wrong
-            self.assertEqual(self.check()['backup_level'], 'problem', f"with the limit {wrong!r}")
+            self.assertEqual(self.level(), {'old': 'critical'}, f"with the limit {wrong!r}")
         parameter.unlink()
-        self.assertEqual(self.check()['backup_level'], 'problem')
+        self.assertEqual(self.level(), {'old': 'critical'})
 
-    def test_failure_after_a_good_backup_is_a_problem(self):
+    def test_failure_after_a_good_backup(self):
         self.report(20)
         self.report(1, status='failed', database=0, files=0)
-        result = self.check()
-        self.assertEqual(result['backup_level'], 'problem')
-        self.assertEqual(result['last_good_backup'], self.now - timedelta(hours=20))
-        self.assertIn("The last backup failed", result['backup_message'])
+        self.assertEqual(self.level(), {'failed': 'high'})
+        self.assertEqual(len(self.rows(self.check('backups')['failed'])), 2)
+
+    def test_only_failures(self):
+        self.report(1, status='failed', database=0, files=0)
+        self.assertEqual(self.level(), {'failed': 'critical'})
 
     def test_good_backup_after_a_failure_is_good(self):
         self.report(20, status='failed', database=None, files=None)
         self.report(1)
-        self.assertEqual(self.check()['backup_level'], 'good')
+        self.assertFalse(self.check('backups'))
 
     def test_success_without_a_size_is_not_a_backup(self):
         for size in (0, None):
             self.report(1, database=size)
-            result = self.check()
-            self.assertEqual(result['backup_level'], 'problem')
-            self.assertFalse(result['last_good_backup'])
+            finding = self.check('backups')['failed']
+            self.assertEqual(finding['severity'], 'critical')
+            self.assertIn("empty file", finding['title'])
 
-    def test_missing_attachments_need_attention(self):
-        self.env['ir.config_parameter'].search([('key', '=', 'ir_attachment.location')]).unlink()
+    def test_missing_attachments(self):
         self.report(1, files=None)
-        result = self.check()
-        self.assertEqual(result['backup_level'], 'attention')
-        self.assertIn("not the attachments", result['backup_message'])
+        self.assertEqual(self.level(), {'attachments': 'high'})
 
     def test_attachments_inside_the_database(self):
-        self.env['ir.config_parameter'].create({'key': 'ir_attachment.location', 'value': 'db'})
+        self.set_parameter('ir_attachment.location', 'db')
         self.report(1, files=0)
-        self.assertEqual(self.check()['backup_level'], 'good')
+        self.assertFalse(self.check('backups'))
 
     def test_reports_that_say_nothing_about_this_database(self):
         self.report(1, name='another_database')
         self.report(-48)
-        result = self.check()
-        self.assertEqual(result['backup_level'], 'unknown')
-        self.assertIn("They don't count", result['backup_message'])
+        self.assertIn("don't count", self.check('backups')['unknown']['advice'])
 
     def test_wrong_values_are_refused_by_the_database(self):
         for values in ({'status': 'OK'}, {'status': None}, {'database': -1}, {'files': -1}):
