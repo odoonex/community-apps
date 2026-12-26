@@ -362,7 +362,11 @@ class OdoonexHealthScanLine(models.Model):
 
 
 class OdoonexHealthMetric(models.Model):
-    """The size of one thing at the time of one scan."""
+    """The size of one thing at the time of one scan.
+
+    Sizes never add up: two scans of one day measure the same thing twice, and
+    the whole database already holds its tables. So groups show the largest.
+    """
     _name = 'odoonex.health.metric'
     _description = 'Health Check Size'
     _order = 'taken_at desc, bytes desc, id'
@@ -376,12 +380,12 @@ class OdoonexHealthMetric(models.Model):
         required=True, readonly=True)
     name = fields.Char(required=True, readonly=True)
     description = fields.Char(string='What It Holds', readonly=True)
-    bytes = fields.Float(string='Size (Bytes)', digits=(20, 0), readonly=True)
+    bytes = fields.Float(string='Size (Bytes)', digits=(20, 0), readonly=True, aggregator='max')
     size = fields.Char(compute='_compute_size')
-    megabytes = fields.Float(string='Size (MB)', digits=(20, 1), readonly=True)
-    row_count = fields.Float(string='Rows (About)', digits=(20, 0), readonly=True)
-    dead_count = fields.Float(string='Dead Rows (About)', digits=(20, 0), readonly=True)
-    growth_bytes = fields.Float(string='Growth (Bytes)', digits=(20, 0), readonly=True)
+    megabytes = fields.Float(string='Size (MB)', digits=(20, 1), readonly=True, aggregator='max')
+    row_count = fields.Float(string='Rows (About)', digits=(20, 0), readonly=True, aggregator='max')
+    dead_count = fields.Float(string='Dead Rows (About)', digits=(20, 0), readonly=True, aggregator='max')
+    growth_bytes = fields.Float(string='Growth (Bytes)', digits=(20, 0), readonly=True, aggregator='max')
     growth = fields.Char(compute='_compute_size')
     growth_days = fields.Integer(string='Over Days', readonly=True, aggregator=None)
 

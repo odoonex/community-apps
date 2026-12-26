@@ -11,7 +11,7 @@
                 <field name="taken_at" optional="hide"/>
                 <field name="size" string="Size"/>
                 <field name="bytes" optional="hide"/>
-                <field name="megabytes" optional="hide" sum="Total"/>
+                <field name="megabytes" optional="hide"/>
                 <field name="growth" string="Growth" decoration-warning="growth_bytes &gt; 104857600"/>
                 <field name="growth_bytes" column_invisible="1"/>
                 <field name="growth_days" optional="show"/>

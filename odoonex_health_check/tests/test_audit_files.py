@@ -49,6 +49,49 @@ class TestAuditFiles(HealthCase):
         self.assertTrue(fine.exists() and letter.exists())
         self.assertEqual(finding.state, 'resolved')
 
+    def test_files_are_found_whatever_way_the_database_sorts(self):
+        """Many databases ignore the slash when they sort: "ab/c" can come after "ab0"."""
+        kept = self.make(b'x' * 5000 + b'health check: this one stays')
+        lost = self.make(b'health check: this one goes', name='contract.txt')
+        os.utime(self.path(kept), (time.time() - 3 * 86400,) * 2)
+        os.unlink(self.path(lost))
+        self.env.flush_all()
+        self.env.cr.execute("""
+            SELECT quote_ident(collname) FROM pg_collation
+             WHERE collname IN ('C', 'en_US.utf8', 'en-US-x-icu', 'und-x-icu')
+               AND collencoding IN (-1, pg_char_to_encoding('UTF8'))
+        """)
+        for collation in [None] + [name for name, in self.env.cr.fetchall()]:
+            with self.subTest(collation=collation):
+                if collation:  # Changes the column for this test only: it is taken back at the end.
+                    self.env.cr.execute(
+                        f'ALTER TABLE ir_attachment ALTER COLUMN store_fname TYPE varchar COLLATE {collation}')
+                compared, on_disk = set(), set()
+                for files, names in self.audit._iterate_filestore(self.folder):
+                    compared |= names
+                    on_disk |= files.keys()
+                self.assertIn(kept.store_fname, compared & on_disk)
+                self.assertIn(lost.store_fname, compared - on_disk)
+                self.env.cr.execute(
+                    "SELECT count(DISTINCT store_fname) FROM ir_attachment WHERE store_fname IS NOT NULL")
+                self.assertEqual(len(compared), self.env.cr.fetchone()[0])
+                self.assertIn(lost.id, self.check('files_missing')['documents']['target_ids'])
+                with self.limits('audit_files', orphan_bytes=0):
+                    unused = self.check('files_orphan').get('files')
+                self.assertNotIn(kept.store_fname, str(unused))
+
+    def test_a_file_in_use_is_never_listed_as_unused(self):
+        """Not even when the comparison goes wrong."""
+        used = self.make(b'x' * 5000)
+        os.utime(self.path(used), (time.time() - 3 * 86400,) * 2)
+        files = {used.store_fname: next(
+            entry for entry in os.scandir(os.path.dirname(self.path(used)))
+            if entry.path == self.path(used))}
+        with self.limits('audit_files', orphan_bytes=0), \
+                patch.object(type(self.audit), '_iterate_filestore', lambda *args: iter([(files, set())])):
+            unused = self.check('files_orphan').get('files')
+        self.assertNotIn(used.store_fname, str(unused))
+
     def test_unused_files(self):
         def write(name, size, days):
             path = os.path.join(self.folder, 'ab', name)

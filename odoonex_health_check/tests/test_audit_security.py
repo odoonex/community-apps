@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from odoo.tests import new_test_user, tagged
 
 from .common import HealthCase
@@ -7,7 +9,11 @@ from .common import HealthCase
 class TestAuditSecurity(HealthCase):
 
     def test_known_password(self):
-        self.admin.password = 'something else 1!'
+        # On a real database, these logins can belong to anybody or to nobody.
+        for user in self.env['res.users'].with_context(active_test=False).search(
+                [('login', 'in', ('admin', 'demo', 'portal'))]):
+            user.login = f'health check {user.id}'
+        self.admin.write({'login': 'admin', 'password': 'something else 1!'})
         self.assertFalse(self.check('sec_known_passwords'))
         self.admin.password = 'admin'
         finding = self.check('sec_known_passwords')['users']
@@ -115,12 +121,21 @@ class TestAuditSecurity(HealthCase):
         if 'signup_type' not in self.env['res.partner']._fields:
             self.assertSkipped('sec_sign_up', "isn't installed")
             return
+        users = self.env['res.users']
         self.set_parameter('auth_signup.invitation_scope', 'b2c')
-        self.save('sec_sign_up')
-        finding = self.finding('sec_sign_up')
-        self.assertEqual(finding.state, 'open')
-        finding.with_user(self.admin)._apply_fix()
-        self.assertEqual(self.env['res.users']._get_signup_invitation_scope(), 'b2b')
+        websites = self.audit._get_websites()
+        if websites:  # Then each website has its own setting, and this one doesn't count.
+            websites.auth_signup_uninvited = 'b2b'
+            self.assertFalse(self.check('sec_sign_up'))
+            websites[-1].auth_signup_uninvited = 'b2c'
+        with patch.object(self.env.registry, '_init_modules', self.env.registry._init_modules | {'website_sale'}):
+            self.assertSkipped('sec_sign_up', "online shop")
+        with patch.object(self.env.registry, '_init_modules', self.env.registry._init_modules - {'website_sale'}):
+            self.save('sec_sign_up')
+            finding = self.finding('sec_sign_up')
+            self.assertEqual(finding.state, 'open')
+            finding.with_user(self.admin)._apply_fix()
+        self.assertEqual(users._get_signup_invitation_scope(), 'b2b')
         self.assertEqual(finding.state, 'resolved')
 
     def make_visitor_right(self):

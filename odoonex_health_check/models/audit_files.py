@@ -51,11 +51,21 @@ class OdoonexHealthAudit(models.AbstractModel):
         Odoo spreads the files over 256 folders, named after the first two
         characters of each file. One at a time keeps the memory use small.
         """
+        names = {}
         for number in range(256):
             if self._out_of_time():
                 raise CheckSkipped(self.env._(
                     "Too many files to look at in one scan. Checked %s of 256 folders without a result.", number))
             prefix = f'{number:02x}'
+            if number % 16 == 0:
+                # Compare with "=" only. What comes before what differs per
+                # database, and many ignore the slash when they sort.
+                names = {f'{number + step:02x}': set() for step in range(16)}
+                for name, in self._sql(
+                    "SELECT DISTINCT store_fname FROM ir_attachment WHERE left(store_fname, 1) = %s", [prefix[0]]
+                ):
+                    if name[:2] in names:
+                        names[name[:2]].add(name)
             files = {}
             try:
                 with os.scandir(os.path.join(folder, prefix)) as entries:
@@ -63,10 +73,7 @@ class OdoonexHealthAudit(models.AbstractModel):
                         files[f'{prefix}/{entry.name}'] = entry
             except (FileNotFoundError, NotADirectoryError):
                 pass
-            names = {name for name, in self._sql(
-                "SELECT DISTINCT store_fname FROM ir_attachment WHERE store_fname >= %s AND store_fname < %s",
-                [f'{prefix}/', f'{prefix}0'])}
-            yield files, names
+            yield files, names.pop(prefix)
 
     @api.model
     def _check_files_disk(self):
@@ -170,7 +177,13 @@ class OdoonexHealthAudit(models.AbstractModel):
         count = size = 0
         examples = []
         for files, names in self._iterate_filestore(folder):
-            for name in files.keys() - names:
+            unused = files.keys() - names
+            if unused:
+                # People move or delete what this check lists. So ask once more,
+                # for these files only: is there really no attachment?
+                unused -= {name for name, in self._sql(
+                    "SELECT store_fname FROM ir_attachment WHERE store_fname = ANY(%s)", [list(unused)])}
+            for name in unused:
                 try:
                     stat = files[name].stat(follow_symlinks=False)
                 except FileNotFoundError:

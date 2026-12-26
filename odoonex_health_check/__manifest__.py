@@ -1,7 +1,7 @@
 {
     'name': 'Server Health Check',
     'summary': 'Finds the hidden problems of an Odoo server, says what to do, and keeps watch every day',
-    'version': '20.0.2.0.0',
+    'version': '20.0.2.0.1',
     'category': 'Administration',
     'author': 'OdooNex',
     'website': 'https://odoonex.com',

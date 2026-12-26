@@ -7,3 +7,4 @@ from . import test_audit_security
 from . import test_audit_server
 from . import test_scan
 from . import test_access
+from . import test_upgrade
