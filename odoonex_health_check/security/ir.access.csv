@@ -1,3 +1,0 @@
-id,name,model_id,group_id/id,operation,domain
-access_odoonex_health_check_system,odoonex.health.check system,odoonex.health.check,base.group_system,cr,
-access_odoonex_backup_report_system,odoonex.backup.report system,odoonex.backup.report,base.group_system,r,
