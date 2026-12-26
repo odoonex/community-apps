@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="odoonex_health_check_view_form" model="ir.ui.view">
+        <field name="name">odoonex.health.check.form</field>
+        <field name="model">odoonex.health.check</field>
+        <field name="arch" type="xml">
+            <form string="Server Health Check" create="0" edit="0" delete="0" duplicate="0">
+                <header>
+                    <button name="action_open" type="object" string="Check Again" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="not neutralized">
+                        This is a neutralized copy of a database. Odoo switched its scheduled jobs and
+                        its mail off on purpose, so that it can't act on real customers.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="overall_level" widget="badge"
+                                   decoration-success="overall_level == 'good'"
+                                   decoration-warning="overall_level == 'attention'"
+                                   decoration-danger="overall_level == 'problem'"
+                                   decoration-muted="overall_level == 'unknown'"/>
+                        </group>
+                        <group>
+                            <field name="checked_at"/>
+                        </group>
+                    </group>
+
+                    <separator string="Scheduled Jobs"/>
+                    <field name="job_level" widget="badge"
+                           decoration-success="job_level == 'good'"
+                           decoration-warning="job_level == 'attention'"
+                           decoration-danger="job_level == 'problem'"
+                           decoration-muted="job_level == 'unknown'"/>
+                    <field name="job_message" nolabel="1"/>
+                    <div invisible="not late_job_ids">
+                        <strong>Late</strong>
+                        <field name="late_job_ids" nolabel="1" readonly="1">
+                            <list create="0" delete="0" no_open="1">
+                                <field name="cron_name"/>
+                                <field name="nextcall" string="Was Due"/>
+                                <field name="lastcall" string="Last Attempt"/>
+                            </list>
+                        </field>
+                    </div>
+                    <div invisible="not failing_job_ids">
+                        <strong>Failing</strong>
+                        <field name="failing_job_ids" nolabel="1" readonly="1">
+                            <list create="0" delete="0" no_open="1">
+                                <field name="cron_name"/>
+                                <field name="failure_count" string="Failures in a Row"/>
+                                <field name="first_failure_date" string="Failing Since"/>
+                                <field name="lastcall" string="Last Attempt"/>
+                            </list>
+                        </field>
+                    </div>
+                    <button name="%(base.ir_cron_act)d" type="action" string="Open Scheduled Actions" class="btn-link ps-0"/>
+
+                    <separator string="Outgoing Mail"/>
+                    <field name="mail_level" widget="badge"
+                           decoration-success="mail_level == 'good'"
+                           decoration-warning="mail_level == 'attention'"
+                           decoration-danger="mail_level == 'problem'"
+                           decoration-muted="mail_level == 'unknown'"/>
+                    <field name="mail_message" nolabel="1"/>
+                    <button name="%(mail.action_view_mail_mail)d" type="action" string="Open Emails" class="btn-link ps-0"/>
+
+                    <separator string="Backups"/>
+                    <field name="backup_level" widget="badge"
+                           decoration-success="backup_level == 'good'"
+                           decoration-warning="backup_level == 'attention'"
+                           decoration-danger="backup_level == 'problem'"
+                           decoration-muted="backup_level == 'unknown'"/>
+                    <field name="backup_message" nolabel="1"/>
+                    <group invisible="not last_good_backup">
+                        <field name="last_good_backup"/>
+                    </group>
+                    <button name="%(odoonex_backup_report_action)d" type="action" string="Open Backup Reports" class="btn-link ps-0"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="odoonex_health_check_action" model="ir.actions.server">
+        <field name="name">Server Health Check</field>
+        <field name="model_id" ref="model_odoonex_health_check"/>
+        <field name="group_ids" eval="[(4, ref('base.group_system'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open()</field>
+    </record>
+
+    <menuitem id="odoonex_health_check_menu"
+              name="Health Check"
+              parent="base.menu_administration"
+              action="odoonex_health_check_action"
+              groups="base.group_system"
+              sequence="5"/>
+</odoo>

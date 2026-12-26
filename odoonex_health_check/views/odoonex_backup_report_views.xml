@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="odoonex_backup_report_view_list" model="ir.ui.view">
+        <field name="name">odoonex.backup.report.list</field>
+        <field name="model">odoonex.backup.report</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="taken_at"/>
+                <field name="database_name"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'ok'" decoration-danger="status == 'failed'"/>
+                <field name="database_bytes"/>
+                <field name="files_bytes"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="odoonex_backup_report_action" model="ir.actions.act_window">
+        <field name="name">Backup Reports</field>
+        <field name="res_model">odoonex.backup.report</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No backup has reported in yet</p>
+            <p>Your backup script adds a line here each time it runs. The readme shows how.</p>
+        </field>
+    </record>
+</odoo>

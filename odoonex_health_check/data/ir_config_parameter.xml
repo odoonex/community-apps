@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="param_job_late_minutes" model="ir.config_parameter">
+        <field name="key">odoonex_health_check.job_late_minutes</field>
+        <field name="value">60</field>
+    </record>
+    <record id="param_mail_stuck_minutes" model="ir.config_parameter">
+        <field name="key">odoonex_health_check.mail_stuck_minutes</field>
+        <field name="value">120</field>
+    </record>
+    <record id="param_backup_max_age_hours" model="ir.config_parameter">
+        <field name="key">odoonex_health_check.backup_max_age_hours</field>
+        <field name="value">26</field>
+    </record>
+</odoo>
