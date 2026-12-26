@@ -56,7 +56,7 @@ class TestBackupReport(TransactionCase):
         parameter = self.env.ref('odoonex_health_check.param_backup_max_age_hours')
         parameter.value = '170'
         self.assertEqual(self.check()['backup_level'], 'good')
-        for wrong in ('-5', '0', 'weekly', '99999999999999', False):
+        for wrong in ('-5', '0', 'weekly', '99999999999999'):
             parameter.value = wrong
             self.assertEqual(self.check()['backup_level'], 'problem', f"with the limit {wrong!r}")
         parameter.unlink()

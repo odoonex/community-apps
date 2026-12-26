@@ -35,14 +35,18 @@ class OdoonexBackupReport(models.Model):
         string='Files Size (Bytes)', digits=(20, 0),
         help="Size of the attachments copy. Zero means that the backup has no attachments.")
 
-    _check_status = models.Constraint(
-        "CHECK (status IN ('ok', 'failed'))",
-        "The status of a backup report is either 'ok' or 'failed'.",
-    )
-    _check_sizes = models.Constraint(
-        "CHECK (database_bytes >= 0 AND files_bytes >= 0)",
-        "The sizes in a backup report can't be negative.",
-    )
+    _sql_constraints = [
+        (
+            'check_status',
+            "CHECK (status IN ('ok', 'failed'))",
+            "The status of a backup report is either 'ok' or 'failed'.",
+        ),
+        (
+            'check_sizes',
+            "CHECK (database_bytes >= 0 AND files_bytes >= 0)",
+            "The sizes in a backup report can't be negative.",
+        ),
+    ]
 
     @api.model
     def _get_reports(self, now):
