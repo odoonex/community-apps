@@ -41,7 +41,7 @@ Open it under **Settings > Health Check**. Only administrators (the "Settings" a
 | Cancel waiting changes | Puts apps back that wait for an install, update or removal |
 | Turn off a view | Archives a custom view that doesn't work, or views of a removed app |
 | Build page files again | Removes broken entries of Odoo's own styles and scripts. Odoo makes them again. |
-| Close sign-up | Sets customer accounts back to "On invitation" |
+| Close sign-up | Sets customer accounts back to "On invitation", on every website. Not offered when you have an online shop |
 
 No repair deletes a document or a business record. For everything else you get advice and a command, and you decide.
 

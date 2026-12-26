@@ -14,8 +14,8 @@
                        decoration-muted="severity == 'low'"/>
                 <field name="title"/>
                 <field name="category"/>
-                <field name="first_seen" widget="date"/>
-                <field name="last_seen" widget="date" optional="hide"/>
+                <field name="first_seen" options="{'show_time': false}"/>
+                <field name="last_seen" options="{'show_time': false}" optional="hide"/>
                 <field name="state" widget="badge" optional="show"
                        decoration-info="state == 'open'" decoration-success="state == 'resolved'"/>
                 <field name="fix_label" optional="show"/>
@@ -65,8 +65,9 @@
                     </div>
                     <separator string="What to Do"/>
                     <field name="advice" nolabel="1"/>
-                    <div invisible="not command" class="mt-2">
-                        <field name="command" nolabel="1" widget="CopyClipboardText" class="font-monospace"/>
+                    <div invisible="not command" class="d-flex align-items-start mt-2 p-2 border rounded">
+                        <field name="command" nolabel="1" class="font-monospace text-break flex-grow-1 mb-0"/>
+                        <field name="command" nolabel="1" widget="CopyClipboardButton" string="Copy" class="flex-shrink-0 ms-2 mb-0"/>
                     </div>
                     <group class="mt-3">
                         <group>
