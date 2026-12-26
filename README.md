@@ -13,7 +13,7 @@ Each Odoo version has its own branch: `20.0`, `19.0` and `18.0`. On each of them
 ## Install
 
 ```bash
-git clone --branch 20.0 <address of this repository> odoonex-community-apps
+git clone --branch 20.0 https://github.com/odoonex/community-apps.git odoonex-community-apps
 ```
 
 Use the branch for your Odoo version, add the new folder to `addons_path` in your Odoo configuration file, restart Odoo, and update the apps list. Each app's own readme has the details.
