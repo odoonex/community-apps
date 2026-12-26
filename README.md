@@ -1,0 +1,29 @@
+# Free Odoo apps by OdooNex
+
+Free apps for people who run Odoo Community. Every app here depends only on Odoo Community, connects to no outside service, and is licensed under the LGPL-3.
+
+| App | What it does |
+| --- | --- |
+| [Server Health Check](odoonex_health_check) | Shows on one screen whether scheduled jobs run, mail goes out and backups work. |
+
+## Versions
+
+Each Odoo version has its own branch: `20.0`, `19.0` and `18.0`. On each of them, every app was installed on that version of Odoo Community and passed its tests.
+
+## Install
+
+```bash
+git clone --branch 20.0 <address of this repository> odoonex-community-apps
+```
+
+Use the branch for your Odoo version, add the new folder to `addons_path` in your Odoo configuration file, restart Odoo, and update the apps list. Each app's own readme has the details.
+
+## Problems and ideas
+
+Please open an issue. Say which Odoo version you use, and leave out passwords, customer data and anything else that is private.
+
+These apps come without any warranty. Try them on a copy of your database first.
+
+## Licence
+
+[LGPL-3](LICENSE), which builds on the [GPL-3](COPYING).
