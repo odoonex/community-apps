@@ -51,7 +51,13 @@ pg_dump --format=custom --file="$work/database.dump" "$database"
 psql --no-psqlrc --quiet --tuples-only --no-align --dbname="$database" --set=ON_ERROR_STOP=1 \
     --command="SELECT DISTINCT store_fname FROM ir_attachment WHERE store_fname IS NOT NULL" \
     | LC_ALL=C sort > "$work/expected"
-tar --create --gzip --file="$work/filestore.tar.gz" --directory="$filestore" .
+# Odoo adds and removes files while tar reads, and tar then ends with 1. That is
+# fine, because the check below looks for every file the database needs. Any
+# higher number is a real error, like an unreadable file or a full disk.
+tar_status=0
+tar --create --gzip --file="$work/filestore.tar.gz" --directory="$filestore" \
+    --warning=no-file-changed --warning=no-file-removed . || tar_status=$?
+[ "$tar_status" -le 1 ]
 
 # Read both files back. A cut-off or damaged file stops here, before the report.
 pg_restore --file=/dev/null "$work/database.dump"

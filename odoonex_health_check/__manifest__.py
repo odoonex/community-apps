@@ -1,7 +1,7 @@
 {
     'name': 'Server Health Check',
-    'summary': 'See on one screen whether scheduled jobs run, mail goes out and backups work',
-    'version': '18.0.1.0.0',
+    'summary': 'Finds the hidden problems of an Odoo server, says what to do, and keeps watch every day',
+    'version': '18.0.2.0.0',
     'category': 'Administration',
     'author': 'OdooNex',
     'website': 'https://odoonex.com',
@@ -10,8 +10,14 @@
     'data': [
         'security/ir.model.access.csv',
         'data/ir_config_parameter.xml',
+        'data/ir_cron.xml',
+        'report/odoonex_health_scan_report.xml',
         'views/odoonex_backup_report_views.xml',
-        'views/odoonex_health_check_views.xml',
+        'views/odoonex_health_finding_views.xml',
+        'views/odoonex_health_metric_views.xml',
+        'views/odoonex_health_scan_views.xml',
+        'views/odoonex_health_settings_views.xml',
+        'views/odoonex_health_menus.xml',
     ],
     'installable': True,
 }

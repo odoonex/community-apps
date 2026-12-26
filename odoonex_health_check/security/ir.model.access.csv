@@ -1,3 +1,9 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_odoonex_health_check_system,odoonex.health.check system,model_odoonex_health_check,base.group_system,1,0,1,0
 access_odoonex_backup_report_system,odoonex.backup.report system,model_odoonex_backup_report,base.group_system,1,0,0,0
+access_odoonex_health_scan_system,odoonex.health.scan system,model_odoonex_health_scan,base.group_system,1,0,0,0
+access_odoonex_health_scan_line_system,odoonex.health.scan.line system,model_odoonex_health_scan_line,base.group_system,1,0,0,0
+access_odoonex_health_metric_system,odoonex.health.metric system,model_odoonex_health_metric,base.group_system,1,0,0,0
+access_odoonex_health_finding_system,odoonex.health.finding system,model_odoonex_health_finding,base.group_system,1,0,0,0
+access_odoonex_health_settings_system,odoonex.health.settings system,model_odoonex_health_settings,base.group_system,1,1,0,0
+access_odoonex_health_ignore_system,odoonex.health.ignore system,model_odoonex_health_ignore,base.group_system,1,1,1,0
+access_odoonex_health_fix_system,odoonex.health.fix system,model_odoonex_health_fix,base.group_system,1,1,1,0

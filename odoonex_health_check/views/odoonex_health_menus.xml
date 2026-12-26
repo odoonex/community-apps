@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="odoonex_health_check_menu" name="Health Check" sequence="5"
+              parent="base.menu_administration" groups="base.group_system"/>
+    <!-- A menu with other menus below it can't open anything itself. The first version did. -->
+    <record id="odoonex_health_check_menu" model="ir.ui.menu">
+        <field name="action" eval="False"/>
+    </record>
+    <menuitem id="odoonex_health_overview_menu" name="Overview" sequence="1"
+              parent="odoonex_health_check_menu" action="odoonex_health_overview_action"/>
+    <menuitem id="odoonex_health_finding_menu" name="Findings" sequence="2"
+              parent="odoonex_health_check_menu" action="odoonex_health_finding_action"/>
+    <menuitem id="odoonex_health_metric_menu" name="Size Over Time" sequence="3"
+              parent="odoonex_health_check_menu" action="odoonex_health_metric_history_action"/>
+    <menuitem id="odoonex_health_scan_menu" name="Scans" sequence="4"
+              parent="odoonex_health_check_menu" action="odoonex_health_scan_action"/>
+    <menuitem id="odoonex_backup_report_menu" name="Backup Reports" sequence="5"
+              parent="odoonex_health_check_menu" action="odoonex_backup_report_action"/>
+    <menuitem id="odoonex_health_settings_menu" name="Settings" sequence="6"
+              parent="odoonex_health_check_menu" action="odoonex_health_settings_action"/>
+</odoo>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="odoonex_health_scan_cron" model="ir.cron">
+        <field name="name">Health Check: Daily Scan</field>
+        <field name="model_id" ref="model_odoonex_health_scan"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_daily_scan()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <!-- After Odoo's own daily cleanup on most servers, and before people start. -->
+        <field name="nextcall" eval="(DateTime.now() + relativedelta(days=1)).replace(hour=3, minute=20, second=0, microsecond=0)"/>
+    </record>
+</odoo>
