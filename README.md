@@ -5,6 +5,7 @@ Free apps for people who run Odoo Community. Every app here depends only on Odoo
 | App | What it does |
 | --- | --- |
 | [Server Health Check](odoonex_health_check) | Finds the hidden problems of an Odoo server with 51 checks, says what to do about each one, repairs some, and keeps watch every day. |
+| [Access Explainer](access_explainer) | Says why someone can't see, edit, create or delete a record, and which group would change it. |
 
 ## Versions
 
