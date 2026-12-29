@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="mail_reminder">
+        <div>
+            <p>
+                <b t-out="document.name"/>
+                <t t-if="document.partner_id"> (<t t-out="document.partner_id.display_name"/>)</t>
+                <t t-if="expired"> was valid until <t t-out="date"/>.</t>
+                <t t-else=""> is valid until <t t-out="date"/>.</t>
+            </p>
+            <p t-if="document.number">Number: <t t-out="document.number"/></p>
+            <p t-if="handed_over">You get this reminder instead of <t t-out="document.user_id.name"/>.</p>
+            <p>Once you have the new one, open the document in Odoo and press <b>Renew</b>.</p>
+            <p t-if="next_date">Until then, the next reminder comes on <t t-out="next_date"/>.</p>
+            <p t-else="">This is the last reminder. It stays on your list of activities.</p>
+        </div>
+    </template>
+</odoo>

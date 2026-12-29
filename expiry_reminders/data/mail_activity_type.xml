@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mail_activity_type_renew" model="mail.activity.type">
+        <field name="name">Document to renew</field>
+        <field name="summary">Renew before it expires</field>
+        <field name="icon">fa-refresh</field>
+        <field name="res_model">expiry.document</field>
+    </record>
+</odoo>
