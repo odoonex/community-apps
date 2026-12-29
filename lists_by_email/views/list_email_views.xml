@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="list_email_view_form" model="ir.ui.view">
+        <field name="name">list.email.form</field>
+        <field name="model">list.email</field>
+        <field name="arch" type="xml">
+            <form string="List by Email">
+                <header>
+                    <button name="action_send_me" type="object" string="Send me one now" class="btn-primary" invisible="not id"/>
+                    <button name="action_restart" type="object" string="Start again" invisible="state != 'stopped' or not is_owner"/>
+                    <button name="action_leave" type="object" string="Stop getting this" invisible="not id or not is_recipient or not active"
+                            confirm="You won't get this list by email anymore."/>
+                    <field name="state" widget="statusbar" statusbar_visible="ready"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="is_owner" invisible="1"/>
+                    <field name="is_recipient" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'stopped'">
+                        This list is no longer sent. The history below says why. Fix it, then press "Start again".
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Open orders"/></h1>
+                    </div>
+                    <group>
+                        <group string="What">
+                            <field name="filter_id" required="1" options="{'no_create': True, 'no_open': True}"
+                                   placeholder="A favorite from a list's search bar"/>
+                            <field name="model_name" invisible="not filter_id"/>
+                            <field name="screen_name" invisible="not screen_name"/>
+                            <field name="export_id" options="{'no_create': True, 'no_open': True}" invisible="not filter_id"
+                                   placeholder="The same as in the list"/>
+                            <field name="send_empty"/>
+                        </group>
+                        <group string="Who and when">
+                            <field name="recipient_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="frequency"/>
+                            <field name="weekday" invisible="frequency != 'week'"/>
+                            <field name="month_day" invisible="frequency != 'month'"/>
+                            <field name="hour"/>
+                            <field name="next_date" invisible="state == 'stopped' or not active"/>
+                            <field name="user_id" options="{'no_create': True, 'no_open': True}" readonly="1" groups="!base.group_system"/>
+                            <field name="user_id" options="{'no_create': True, 'no_open': True}" groups="base.group_system"/>
+                        </group>
+                    </group>
+                    <notebook invisible="not is_owner">
+                        <page string="History" name="history">
+                            <field name="log_ids">
+                                <list create="0" delete="0" edit="0">
+                                    <field name="date"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'done'" decoration-danger="state == 'failed'"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="list_email_view_list" model="ir.ui.view">
+        <field name="name">list.email.list</field>
+        <field name="model">list.email</field>
+        <field name="arch" type="xml">
+            <list string="Lists by Email">
+                <field name="name"/>
+                <field name="model_name"/>
+                <field name="recipient_ids" widget="many2many_tags"/>
+                <field name="frequency"/>
+                <field name="next_date"/>
+                <field name="user_id" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'ready'" decoration-danger="state == 'stopped'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="list_email_view_search" model="ir.ui.view">
+        <field name="name">list.email.search</field>
+        <field name="model">list.email</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="recipient_ids"/>
+                <filter name="mine" string="Set up by me" domain="[('user_id', '=', uid)]"/>
+                <filter name="to_me" string="Sent to me" domain="[('recipient_ids', 'in', [uid])]"/>
+                <separator/>
+                <filter name="stopped" string="Stopped" domain="[('state', '=', 'stopped')]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="list_email_action" model="ir.actions.act_window">
+        <field name="name">Lists by Email</field>
+        <field name="res_model">list.email</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Get a list in your inbox</p>
+            <p>First open any list in Odoo, filter it, and choose "Save current search" in the search bar. Then pick that filter here.</p>
+        </field>
+    </record>
+
+    <menuitem id="list_email_menu"
+              name="Lists by Email"
+              action="list_email_action"
+              groups="base.group_allow_export,base.group_system"
+              web_icon="lists_by_email,static/description/icon.png"
+              sequence="240"/>
+</odoo>

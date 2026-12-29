@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="mail_list">
+        <div>
+            <p t-if="not count">Nothing matches "<t t-out="name"/>" right now.</p>
+            <p t-elif="more">The attached file has the first <t t-out="count"/> lines. There are more: add a condition to the saved filter to make the list shorter.</p>
+            <p t-elif="count == 1">The attached file has 1 line.</p>
+            <p t-else="">The attached file has <t t-out="count"/> lines.</p>
+            <p t-if="left_out">These columns are missing, because you don't have the rights to export them: <t t-out="left_out"/>.</p>
+            <p>It holds what you can see in Odoo yourself, so a colleague's file can be different.</p>
+            <p style="color: #6c757d; font-size: 12px;">
+                <t t-out="owner"/> set this up in Odoo.
+                <a t-att-href="link">Open it in Odoo</a> to change it or to stop getting it.
+            </p>
+        </div>
+    </template>
+
+    <template id="mail_stopped">
+        <div>
+            <p>Your list "<t t-out="name"/>" is no longer sent. This is what went wrong:</p>
+            <ul>
+                <li t-foreach="problems" t-as="problem" t-out="problem"/>
+            </ul>
+            <p><a t-att-href="link">Open it in Odoo</a> to fix it and start it again.</p>
+        </div>
+    </template>
+</odoo>
