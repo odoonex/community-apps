@@ -1,0 +1,8 @@
+id,name,model_id,group_id/id,operation,domain
+access_expiry_document_own,Expiry Reminders: documents of their own,expiry.document,base.group_user,crud,"['|', ('user_id', '=', user.id), ('create_uid', '=', user.id)]"
+access_expiry_document_follower,Expiry Reminders: documents they follow,expiry.document,base.group_user,r,"[('message_partner_ids', 'in', user.partner_id.ids)]"
+access_expiry_document_manager,Expiry Reminders: administrators,expiry.document,expiry_reminders.group_expiry_manager,crud,
+access_expiry_document_company,Expiry Reminders: only the chosen companies,expiry.document,,crud,"[('company_id', 'in', company_ids)]"
+access_expiry_kind_user,Expiry Reminders: kinds,expiry.kind,base.group_user,r,
+access_expiry_kind_manager,Expiry Reminders: kinds for administrators,expiry.kind,expiry_reminders.group_expiry_manager,crud,
+access_expiry_renew_user,Expiry Reminders: renew,expiry.renew,base.group_user,cru,"[('create_uid', '=', user.id)]"

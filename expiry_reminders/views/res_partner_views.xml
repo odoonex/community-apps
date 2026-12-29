@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_view_form" model="ir.ui.view">
+        <field name="name">res.partner.form.expiry</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_expiry_documents" type="object" class="oe_stat_button" icon="calendar_clock"
+                        groups="base.group_user">
+                    <field name="expiry_document_count" string="Expiring" widget="statinfo"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>
