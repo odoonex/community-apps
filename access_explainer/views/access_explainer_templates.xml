@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="answer">
+        <div class="row">
+            <div t-foreach="results" t-as="result" t-attf-class="#{'col-lg-6' if len(results) > 1 else 'col-12'} mb-3">
+                <div t-if="result.get('problem')" class="alert alert-warning" role="alert" t-out="result['problem']"/>
+                <t t-if="result['verdict'] is not None">
+                    <div t-attf-class="alert #{'alert-success' if result['verdict'] else 'alert-danger'}" role="status">
+                        <h3 t-if="result['verdict']" class="alert-heading mb-1">Yes</h3>
+                        <h3 t-else="" class="alert-heading mb-1">No</h3>
+                        <t t-if="result['verdict']">
+                            <strong t-out="result['user']"/> can <t t-out="operation"/>
+                        </t>
+                        <t t-else="">
+                            <strong t-out="result['user']"/> can't <t t-out="operation"/>
+                        </t>
+                        <t t-if="result['record']" t-out="result['record']"/>
+                        <t t-elif="result['verdict']">
+                            <strong t-out="result['model']"/> records, or at least some of them. Give a record number to check one.
+                        </t>
+                        <t t-else="">any <strong t-out="result['model']"/> record.</t>
+                    </div>
+
+                    <h4>Why</h4>
+                    <t t-foreach="result['reasons']" t-as="reason">
+                        <div t-out="reason['text']"/>
+                        <ul class="mb-2" t-if="reason['rules']">
+                            <li t-foreach="reason['rules']" t-as="rule">
+                                <a t-att-href="rule['href']" target="_blank" t-out="rule['name']"/>
+                                <span class="text-muted">(<t t-out="rule['through']"/>)</span>
+                                <div t-if="rule['domain']">
+                                    <code class="text-break" t-out="rule['domain']"/>
+                                </div>
+                            </li>
+                        </ul>
+                    </t>
+
+                    <t t-if="not result['verdict'] and result['reasons']">
+                        <h4>What would change it</h4>
+                        <t t-if="result['suggestions']">
+                            <div>Any one of these groups should allow it. Groups of the user's own apps come first:</div>
+                            <ul>
+                                <li t-foreach="result['suggestions']" t-as="group">
+                                    <a t-att-href="group['href']" target="_blank" t-out="group['name']"/>
+                                    <span t-if="group['more']" class="text-muted">
+                                        (also brings <t t-out="group['more']"/> more)
+                                    </span>
+                                    <strong t-if="group['administrator']" class="text-danger">
+                                        This makes them an administrator.
+                                    </strong>
+                                </li>
+                            </ul>
+                            <div class="text-muted">A group applies everywhere in Odoo, so look at what else it opens first.</div>
+                        </t>
+                        <div t-else="">No single group would allow it. Look at the reasons instead.</div>
+                    </t>
+
+                    <t t-if="result['notes']">
+                        <h4 class="mt-3">Good to know</h4>
+                        <ul>
+                            <li t-foreach="result['notes']" t-as="note" t-out="note"/>
+                        </ul>
+                    </t>
+
+                    <t t-if="result['hidden_fields']">
+                        <h4 class="mt-3">Fields this user doesn't see</h4>
+                        <ul>
+                            <li t-foreach="result['hidden_fields'][:15]" t-as="field">
+                                <t t-out="field['label']"/>
+                                <span class="text-muted">(<t t-out="field['why']"/>)</span>
+                            </li>
+                            <li t-if="len(result['hidden_fields']) > 15">
+                                and <t t-out="len(result['hidden_fields']) - 15"/> more
+                            </li>
+                        </ul>
+                    </t>
+                </t>
+                <table t-if="result['matrix']" class="table table-sm w-auto mt-3">
+                    <tr>
+                        <th t-foreach="operations" t-as="line" class="pe-4" t-out="line[1]"/>
+                    </tr>
+                    <tr>
+                        <td t-foreach="operations" t-as="line" class="pe-4">
+                            <t t-set="allowed" t-value="result['matrix'][line[0]]"/>
+                            <span t-if="allowed" class="text-success">Yes</span>
+                            <span t-elif="allowed is None" class="text-warning">Error</span>
+                            <span t-else="" class="text-danger">No</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <div t-if="difference" class="alert alert-info" role="status" t-out="difference"/>
+    </template>
+</odoo>
