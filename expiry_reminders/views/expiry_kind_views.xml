@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="expiry_kind_view_list" model="ir.ui.view">
+        <field name="name">expiry.kind.list</field>
+        <field name="model">expiry.kind</field>
+        <field name="arch" type="xml">
+            <list string="Kinds of Documents" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="first_days" width="230px"/>
+                <field name="last_days" width="230px"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="expiry_kind_action" model="ir.actions.act_window">
+        <field name="name">Kinds of Documents</field>
+        <field name="res_model">expiry.kind</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a kind of document</p>
+            <p>Each kind has its own reminders. A change here counts for new documents only.</p>
+        </field>
+    </record>
+
+    <menuitem id="expiry_menu_settings" name="Configuration" parent="expiry_menu" sequence="90"
+              groups="expiry_reminders.group_expiry_manager"/>
+    <menuitem id="expiry_menu_kinds" name="Kinds of Documents" parent="expiry_menu_settings" action="expiry_kind_action"/>
+</odoo>

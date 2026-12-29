@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="expiry_renew_view_form" model="ir.ui.view">
+        <field name="name">expiry.renew.form</field>
+        <field name="model">expiry.renew</field>
+        <field name="arch" type="xml">
+            <form string="Renew">
+                <group>
+                    <field name="document_id" invisible="1"/>
+                    <field name="old_date"/>
+                    <field name="expiry_date"/>
+                    <field name="file_name" invisible="1"/>
+                    <field name="file" filename="file_name"/>
+                </group>
+                <p class="text-muted">The earlier file moves to the history of the document. You can add the new file later.</p>
+                <footer>
+                    <button name="action_save" type="object" string="Renew" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

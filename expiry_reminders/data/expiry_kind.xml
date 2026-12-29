@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="kind_license" model="expiry.kind">
+        <field name="name">License or permit</field>
+        <field name="sequence">1</field>
+        <field name="first_days">60</field>
+        <field name="last_days">14</field>
+    </record>
+    <record id="kind_insurance" model="expiry.kind">
+        <field name="name">Insurance</field>
+        <field name="sequence">2</field>
+        <field name="first_days">30</field>
+        <field name="last_days">7</field>
+    </record>
+    <record id="kind_certificate" model="expiry.kind">
+        <field name="name">Certificate</field>
+        <field name="sequence">3</field>
+        <field name="first_days">60</field>
+        <field name="last_days">14</field>
+    </record>
+    <record id="kind_contract" model="expiry.kind">
+        <field name="name">Contract</field>
+        <field name="sequence">4</field>
+        <field name="first_days">90</field>
+        <field name="last_days">30</field>
+    </record>
+    <record id="kind_other" model="expiry.kind">
+        <field name="name">Other</field>
+        <field name="sequence">5</field>
+        <field name="first_days">30</field>
+        <field name="last_days">7</field>
+    </record>
+</odoo>

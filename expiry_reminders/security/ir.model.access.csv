@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_expiry_document_user,Expiry Reminders: documents,model_expiry_document,base.group_user,1,1,1,1
+access_expiry_kind_user,Expiry Reminders: kinds,model_expiry_kind,base.group_user,1,0,0,0
+access_expiry_kind_manager,Expiry Reminders: kinds for administrators,model_expiry_kind,expiry_reminders.group_expiry_manager,1,1,1,1
+access_expiry_renew_user,Expiry Reminders: renew,model_expiry_renew,base.group_user,1,1,1,0
