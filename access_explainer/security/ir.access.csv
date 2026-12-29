@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_access_explainer_system,Access Explainer: administrators,access.explainer,base.group_system,crud,
