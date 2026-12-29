@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_list_email_owner,Lists by Email: owners,list.email,base.group_allow_export,crud,"[('user_id', '=', user.id)]"
+access_list_email_recipient,Lists by Email: recipients,list.email,base.group_user,r,"[('recipient_ids', 'in', user.ids)]"
+access_list_email_system,Lists by Email: administrators,list.email,base.group_system,crud,
+access_list_email_log_owner,Lists by Email: history of owners,list.email.log,base.group_allow_export,r,"[('list_id.user_id', '=', user.id)]"
+access_list_email_log_system,Lists by Email: history for administrators,list.email.log,base.group_system,r,
