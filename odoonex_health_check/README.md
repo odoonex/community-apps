@@ -157,4 +157,4 @@ odoo-bin -d a_new_test_database -i odoonex_health_check --test-tags /odoonex_hea
 
 ## Licence
 
-LGPL-3. Made by [OdooNex](https://odoonex.com).
+LGPL-3. Made by [Odoonex](https://odoonex.com).
