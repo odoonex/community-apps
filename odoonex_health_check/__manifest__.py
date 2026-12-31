@@ -3,7 +3,7 @@
     'summary': 'Finds the hidden problems of an Odoo server, says what to do, and keeps watch every day',
     'version': '18.0.2.0.1',
     'category': 'Administration',
-    'author': 'OdooNex',
+    'author': 'Odoonex',
     'website': 'https://odoonex.com',
     'license': 'LGPL-3',
     'depends': ['mail'],

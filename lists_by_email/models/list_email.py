@@ -340,7 +340,7 @@ class ListEmail(models.Model):
             return [], {}, False
         problem = self.env._(
             "Only part of the records is shown on the screen where this filter was saved, and a schedule can't work "
-            "out which part. Open the list from a menu instead, and save the filter there.")
+            "out which part. Use a menu that shows the full list instead, and save the filter there.")
         if action.type != 'ir.actions.act_window':
             raise ValidationError(problem)
         action = self.env['ir.actions.act_window'].sudo().browse(action.id)

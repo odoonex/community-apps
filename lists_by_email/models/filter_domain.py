@@ -72,6 +72,9 @@ class _Reader:
             return left + right if plus else left - right
         if plus and isinstance(left, spans) and isinstance(right, moments):
             return right + left
+        if plus and isinstance(left, list) and isinstance(right, list):
+            # like "allowed_company_ids + [False]", in Odoo's own list of lots
+            return left + right
         self.refuse(node)
 
     def read_Call(self, node):

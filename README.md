@@ -1,4 +1,4 @@
-# Free Odoo apps by OdooNex
+# Free Odoo apps by Odoonex
 
 Free apps for people who run Odoo Community. Every app here depends only on Odoo Community, connects to no outside service, and is licensed under the LGPL-3.
 
