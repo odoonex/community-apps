@@ -247,7 +247,7 @@ class TestListEmail(MockEmail, TransactionCase):
         action = self._screen('[]')
         action.domain = "[('parent_id', '=', active_id)]"
         self.assertFalse(self._run_due(), "better no file than one with too much")
-        self.assertIn("Open the list from a menu", self.list.log_ids.note)
+        self.assertIn("Use a menu that shows the full list", self.list.log_ids.note)
 
     def test_a_column_that_someone_may_not_read(self):
         self.patch(self.env['res.partner']._fields['city'], 'groups', 'base.group_system')

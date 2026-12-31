@@ -11,7 +11,7 @@ class TestFilterDomain(BaseCase):
 
     def _read(self, text):
         # 21:30 on Sunday 1 March in Chicago, and already Monday in UTC
-        return read_domain(text, {'uid': 7}, datetime(2026, 3, 2, 3, 30), ZoneInfo('America/Chicago'))
+        return read_domain(text, {'uid': 7, 'allowed_company_ids': [1, 3]}, datetime(2026, 3, 2, 3, 30), ZoneInfo('America/Chicago'))
 
     def test_understood(self):
         for text, expected in {
@@ -21,6 +21,7 @@ class TestFilterDomain(BaseCase):
             "[('a', '=', true), ('b', '=', false)]": [('a', '=', True), ('b', '=', False)],
             "[('user_id', '=', uid)]": [('user_id', '=', 7)],
             "[('d', '=', context_today().strftime('%Y-%m-%d'))]": [('d', '=', '2026-03-01')],
+            "[('company_id', 'in', allowed_company_ids + [False])]": [('company_id', 'in', [1, 3, False])],
             "[('d', '=', current_date)]": [('d', '=', '2026-03-01')],
             "[('d', '=', time.strftime('%Y-01-01'))]": [('d', '=', '2026-01-01')],
             "[('d', '>', '-30d')]": [('d', '>', '-30d')],
@@ -44,6 +45,7 @@ class TestFilterDomain(BaseCase):
             "[datetime.datetime(0, 1, 1)]", "[datetime.datetime(9999, 12, 31, 23).to_utc()]",
             "[datetime.timedelta(days=99999999999)]", "[relativedelta(day=1.5)]", "[relativedelta(**uid)]",
             "[relativedelta(weekday=9)]", '(' * 5000, '-' * 40000 + '1', "[" + "1," * 30000 + "]", "[b'x']", "[...]",
+            "[('a', 'in', allowed_company_ids + 1)]", "[('a', 'in', allowed_company_ids * 9)]", "[('a', '=', 'x' + 'y')]",
             "[('a', '=', context_today().replace(year=1))]", "[f'{uid}']",
         ):
             with self.subTest(text=text[:60]), self.assertRaises(FilterError):
