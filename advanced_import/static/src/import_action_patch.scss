@@ -1,0 +1,13 @@
+.o_advanced_import {
+    min-width: 0;
+
+    > .o_import_data_content {
+        flex: 0 0 auto !important;
+        overflow: visible !important;
+    }
+
+    .o_advanced_import_problems {
+        flex: 0 0 auto;
+        border-left: 4px solid $danger !important;
+    }
+}

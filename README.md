@@ -8,6 +8,7 @@ Free apps for people who run Odoo Community. Every app here depends only on Odoo
 | [Access Explainer](access_explainer) | Says why someone can't see, edit, create or delete a record, and which group would change it. |
 | [Lists by Email](lists_by_email) | Emails a saved list as an Excel file on a schedule, to each person with their own access rights. |
 | [Expiry Reminders](expiry_reminders) | Reminds the right person before a license, an insurance or a supplier's certificate runs out. |
+| [Advanced Import](advanced_import) | Checks a whole file before it is saved, shows every problem with its row, exports the bad rows to fix, and undoes an import with one press. |
 
 ## Versions
 

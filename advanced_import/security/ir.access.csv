@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_advanced_import_own,Advanced Import: their own imports,advanced.import,base.group_user,r,"[('user_id', '=', user.id)]"
+access_advanced_import_admin,Advanced Import: all imports for administrators,advanced.import,base.group_system,rud,
+access_advanced_import_line_own,Advanced Import: records of their own imports,advanced.import.line,base.group_user,r,"[('import_id.user_id', '=', user.id)]"
+access_advanced_import_line_admin,Advanced Import: all records for administrators,advanced.import.line,base.group_system,r,
+access_advanced_import_undo,Advanced Import: undo,advanced.import.undo,base.group_user,cru,"[('create_uid', '=', user.id)]"

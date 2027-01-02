@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="advanced_import_undo_view_form" model="ir.ui.view">
+        <field name="name">advanced.import.undo.form</field>
+        <field name="model">advanced.import.undo</field>
+        <field name="arch" type="xml">
+            <form string="Undo an import">
+                <field name="import_id" invisible="1"/>
+                <field name="changed_count" invisible="1"/>
+                <field name="undo_count" invisible="1"/>
+                <field name="started" invisible="1"/>
+                <div class="alert alert-info" role="status" invisible="not started">
+                    Part of it is undone. Press Continue for the rest.
+                </div>
+                <field name="summary" nolabel="1" readonly="1"/>
+                <div invisible="not changed_count">
+                    <field name="include_changed" class="oe_inline"/>
+                    <label for="include_changed"/>
+                </div>
+                <footer>
+                    <button name="action_undo" type="object" string="Undo the import" class="btn-primary"
+                        invisible="started or not undo_count"/>
+                    <button name="action_undo" type="object" string="Continue" class="btn-primary"
+                        invisible="not started"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

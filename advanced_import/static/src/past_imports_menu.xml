@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="advanced_import.PastImports">
+        <DropdownItem class="'o_past_imports_menu'" onSelected.bind="this.openPastImports">
+            <i class="oi oi-fw me-1" data-icon="history"/>Past imports
+        </DropdownItem>
+    </t>
+</templates>
