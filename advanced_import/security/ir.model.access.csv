@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_advanced_import_user,Advanced Import: imports,model_advanced_import,base.group_user,1,0,0,0
+access_advanced_import_admin,Advanced Import: imports for administrators,model_advanced_import,base.group_system,1,1,0,1
+access_advanced_import_line_user,Advanced Import: records of an import,model_advanced_import_line,base.group_user,1,0,0,0
+access_advanced_import_undo,Advanced Import: undo,model_advanced_import_undo,base.group_user,1,1,1,0
