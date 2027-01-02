@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="ImportAction" t-inherit-mode="extension">
+        <xpath expr="//ImportDataContent" position="replace">
+            <div class="o_advanced_import d-flex flex-column flex-grow-1 overflow-auto">
+                <t t-call="advanced_import.Panel"/>
+                <t>$0</t>
+            </div>
+        </xpath>
+    </t>
+
+    <t t-name="advanced_import.Panel">
+        <div t-if="!this.state.previewError and this.advancedHasOptions"
+            class="o_advanced_import_options d-flex flex-wrap align-items-center gap-2 p-3 bg-view border-bottom border-start">
+            <t t-if="this.advancedHasId">
+                <span class="text-muted">Rows with a known External ID update that record. The others are new.</span>
+            </t>
+            <t t-elif="this.advancedMatchChoices.length">
+                <label for="o_advanced_match_action">If a row is already in Odoo:</label>
+                <select id="o_advanced_match_action" class="o_select form-select w-auto"
+                    t-on-change="(ev) => this.onAdvancedMatchAction(ev)">
+                    <option value="create" t-att-selected="this.state.advancedMatch.action === 'create'">import it again</option>
+                    <option value="update" t-att-selected="this.state.advancedMatch.action === 'update'">update it</option>
+                    <option value="skip" t-att-selected="this.state.advancedMatch.action === 'skip'">skip it</option>
+                </select>
+                <t t-if="this.state.advancedMatch.action !== 'create'">
+                    <label for="o_advanced_match_field">with the same</label>
+                    <select id="o_advanced_match_field" class="o_select form-select w-auto"
+                        t-on-change="(ev) => this.onAdvancedMatchField(ev)">
+                        <option t-foreach="this.advancedMatchChoices" t-as="choice" t-key="choice.name"
+                            t-att-value="choice.name" t-att-selected="choice.name === this.state.advancedMatch.field"
+                            t-out="choice.label"/>
+                    </select>
+                </t>
+            </t>
+            <t t-if="this.advancedDateFormats.length">
+                <label for="o_advanced_date_format" class="ms-3">Dates look like</label>
+                <select id="o_advanced_date_format" class="o_select form-select w-auto"
+                    t-on-change="(ev) => this.onOptionChanged('date_format', ev.target.value)">
+                    <option t-foreach="this.advancedDateFormats" t-as="format" t-key="format" t-att-value="format"
+                        t-att-selected="format === this.model.formattingOptionsValues.date_format.value"
+                        t-out="format"/>
+                </select>
+            </t>
+        </div>
+
+        <div t-if="this.advanced.status === 'paused'" class="o_advanced_import_paused alert alert-info m-3 mb-0" role="status">
+            <b><t t-out="this.advanced.saved"/> records are saved, up to row <t t-out="this.advanced.savedRow"/>.</b>
+            Press Resume to go on.
+            <button type="button" class="btn btn-link p-0 ms-2 align-baseline"
+                t-on-click="() => this.advancedUndo(this.advanced.historyId)">Undo what is saved</button>
+        </div>
+
+        <div t-if="this.advanced.status === 'ready'" class="o_advanced_import_ready alert alert-success m-3 mb-0" role="status">
+            <b t-out="this.advancedReadyText"/>
+            <t t-if="this.advanced.exclude.length"> <t t-out="this.advanced.exclude.length"/> rows are left out.</t>
+        </div>
+
+        <div t-if="this.advanced.notices.length" class="o_advanced_import_notices alert alert-warning m-3 mb-0" role="status">
+            <p t-foreach="this.advanced.notices" t-as="notice" t-key="notice_index" class="mb-0" t-out="notice"/>
+        </div>
+
+        <div t-if="this.advanced.problems.length" class="o_advanced_import_problems m-3 border rounded bg-view">
+            <div class="p-3">
+                <t t-if="this.advancedErrors.length">
+                    <h4 class="mb-1" t-out="this.advancedTitle"/>
+                    <p t-if="this.advancedCanLeaveOut" class="text-muted mb-3">
+                        You can go on without them. A record always stays out as a whole, with all its lines.
+                        At the end you get those rows as an Excel file, to fix and import again.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <t t-if="this.advancedCanLeaveOut">
+                            <button type="button" class="btn btn-primary o_advanced_leave_out"
+                                t-on-click="() => this.onAdvancedLeaveOut()">
+                                <t t-if="this.advanced.saved">Keep the progress and go on without them</t>
+                                <t t-else="">Import the rest without them</t>
+                            </button>
+                            <button type="button" class="btn btn-secondary o_advanced_download"
+                                t-on-click="() => this.onAdvancedDownload()">Download the bad rows</button>
+                        </t>
+                        <button t-if="this.advanced.saved and this.advanced.historyId" type="button"
+                            class="btn btn-secondary o_advanced_undo"
+                            t-on-click="() => this.advancedUndo(this.advanced.historyId)">Undo what is saved</button>
+                    </div>
+                </t>
+                <t t-else="">
+                    <h4 class="mb-1">The file can be imported, but look at these rows first.</h4>
+                    <button type="button" class="btn btn-primary mt-2 o_advanced_anyway"
+                        t-on-click="() => this.onAdvancedImportAnyway()">Import anyway</button>
+                </t>
+            </div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Row</th>
+                        <th>Column</th>
+                        <th>In the file</th>
+                        <th>Problem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="this.advancedShownProblems" t-as="problem" t-key="problem_index">
+                        <td class="ps-3 text-nowrap" t-out="this.advancedPlace(problem)"/>
+                        <td class="text-nowrap">
+                            <t t-if="problem.letter"><t t-out="problem.letter"/>: <t t-out="problem.column"/></t>
+                        </td>
+                        <td class="text-break" t-out="problem.value"/>
+                        <td>
+                            <t t-out="problem.message"/>
+                            <b t-if="problem.hint" class="ms-1" t-out="problem.hint"/>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div t-if="!this.advanced.showAll and this.advanced.problems.length > this.advancedShownProblems.length" class="p-2 text-center">
+                <button type="button" class="btn btn-link"
+                    t-on-click="() => { this.advanced.showAll = true; }">Show all <t t-out="this.advanced.problems.length"/></button>
+            </div>
+            <p t-if="!this.advanced.complete" class="text-muted p-3 mb-0">There are more problems than listed here. Fix or leave out these first.</p>
+        </div>
+    </t>
+</templates>

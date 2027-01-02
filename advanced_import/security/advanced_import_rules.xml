@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_advanced_import_own" model="ir.rule">
+        <field name="name">Advanced Import: their own imports</field>
+        <field name="model_id" ref="model_advanced_import"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_advanced_import_admin" model="ir.rule">
+        <field name="name">Advanced Import: all imports for administrators</field>
+        <field name="model_id" ref="model_advanced_import"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+
+    <record id="rule_advanced_import_line_own" model="ir.rule">
+        <field name="name">Advanced Import: records of their own imports</field>
+        <field name="model_id" ref="model_advanced_import_line"/>
+        <field name="domain_force">[('import_id.user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="rule_advanced_import_line_admin" model="ir.rule">
+        <field name="name">Advanced Import: all records for administrators</field>
+        <field name="model_id" ref="model_advanced_import_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+
+    <record id="rule_advanced_import_undo_own" model="ir.rule">
+        <field name="name">Advanced Import: undo</field>
+        <field name="model_id" ref="model_advanced_import_undo"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+</odoo>
